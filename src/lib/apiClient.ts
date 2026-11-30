@@ -41,6 +41,7 @@ interface AuthResponse {
   user: User;
   token: string;
   message: string;
+  requires_email_verification?: boolean;
 }
 
 class ApiClient {
@@ -202,18 +203,19 @@ class ApiClient {
           body: JSON.stringify(data),
         });
 
-        this.token = response.token;
-        localStorage.setItem("auth_token", response.token);
-
-        // Trigger auth state change
-        if (this.authCallback) {
-          this.authCallback("SIGNED_IN", {
-            user: response.user,
-            access_token: response.token,
-          });
+        // New accounts confirm their email first: no sign-in until then
+        if (response.token) {
+          this.token = response.token;
+          localStorage.setItem("auth_token", response.token);
+          if (this.authCallback) {
+            this.authCallback("SIGNED_IN", {
+              user: response.user,
+              access_token: response.token,
+            });
+          }
         }
 
-        return { data: { user: response.user, token: response.token }, error: null };
+        return { data: { user: response.user, token: response.token || null, requiresEmailVerification: !!response.requires_email_verification }, error: null };
       } catch (error) {
         return {
           data: { user: null, token: null },

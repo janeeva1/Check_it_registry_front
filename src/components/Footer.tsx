@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Shield, Building2, MapPin, Mail, Phone, UserSquare2 } from 'lucide-react'
+import { Shield, Building2, MapPin, Mail, Phone } from 'lucide-react'
 import { companyInfo } from '../lib/companyInfo'
 
 export default function Footer({ compact = false }: { compact?: boolean }) {
@@ -118,10 +118,6 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
             <Building2 size={15} style={{ color: 'var(--primary-600)', marginTop: 2, flexShrink: 0 }} />
             <div style={{ fontSize: 13, lineHeight: 1.6 }}>
               <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{companyInfo.name}</div>
-              <div style={{ color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <UserSquare2 size={13} style={{ flexShrink: 0 }} />
-                {companyInfo.owner} &mdash; {companyInfo.ownerTitle}
-              </div>
             </div>
           </div>
 

@@ -45,7 +45,7 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   // Checking items is for signed-in people only, so visitors don't see it
-  { path: '/device-check', label: 'Check an item', icon: Search, signedIn: true },
+  { path: '/device-check', label: 'Prove Ownership', icon: Search, signedIn: true },
   { path: '/marketplace/browse', label: 'Marketplace', icon: Store },
   { path: '/found-device', label: 'Report Found', icon: Flag, signedIn: true },
 ];

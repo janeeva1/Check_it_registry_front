@@ -10,6 +10,7 @@ import {
 import { apiClient } from '../lib/apiClient'
 import { useToast } from '../components/Toast'
 import { useAuth } from '../contexts/AuthContext'
+import { NIGERIAN_STATES } from '../utils/nigeriaStates'
 
 const floatingShapes = [
   { size: 240, x: '10%', y: '15%', delay: 0, duration: 8, blur: '120px', color: 'rgba(74, 222, 128, 0.15)' },
@@ -56,6 +57,9 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [error, setError] = useState('')
   const [step, setStep] = useState(1)
+  // After sign-up: the address the confirmation link was sent to
+  const [sentTo, setSentTo] = useState('')
+  const [resending, setResending] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
   const { toasts: _toasts, removeToast: _removeToast, showSuccess, showError } = useToast()
@@ -116,6 +120,10 @@ export default function Register() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!formData.region) {
+      setError('Please choose your state')
+      return
+    }
     if (!acceptTerms) {
       setError('You must accept the Terms of Service and Privacy Policy')
       return
@@ -131,7 +139,7 @@ export default function Register() {
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         phone: formData.phone.trim() || undefined,
-        region: formData.region.trim() || undefined,
+        region: formData.region || undefined,
         // "Business account" was shown but never sent
         role: formData.accountType === 'business' ? 'business' : 'user',
       })
@@ -141,13 +149,15 @@ export default function Register() {
       }
 
       if (data?.user) {
-        // Sign the new person in here too; otherwise the app still thought
-        // nobody was signed in and sent them back to the sign-in page.
-        if (data.token) login(data.token, data.user as any)
-        showSuccess('Registration Successful', 'Welcome to Prove Ownership! You can now start protecting your devices.')
-        setTimeout(() => {
-          navigate('/dashboard')
-        }, 1500)
+        if (data.token) {
+          // Only when email confirmation is switched off on the server
+          login(data.token, data.user as any)
+          showSuccess('Registration Successful', 'Welcome to Prove Ownership! You can now start protecting your devices.')
+          setTimeout(() => navigate('/dashboard'), 1500)
+        } else {
+          // Confirm the email first, then sign in
+          setSentTo(formData.email.trim().toLowerCase())
+        }
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Registration failed. Please try again.'
@@ -183,6 +193,36 @@ export default function Register() {
   const passwordStrength = getPasswordStrength(formData.password)
 
   const stepLabels = ['Account', 'Security', 'Details']
+
+  const resend = async () => {
+    setResending(true)
+    try {
+      const API = import.meta.env.VITE_API_URL || '/api'
+      const r = await fetch(`${API}/auth/resend-verification`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: sentTo }) })
+      const b = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(b.error || 'Could not send the email')
+      showSuccess('Email sent', 'We have sent a new confirmation link.')
+    } catch (e: any) {
+      showError('Not sent', e?.message || 'Could not send the email')
+    } finally { setResending(false) }
+  }
+
+  if (sentTo) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'var(--bg-secondary)' }}>
+        <div className="po-card po-center-card" style={{ maxWidth: 480, width: '100%' }} data-testid="check-your-email">
+          <Mail size={44} style={{ color: 'var(--primary-600)' }} aria-hidden="true" />
+          <h1 className="po-card-title" style={{ fontSize: 22 }}>Confirm your email</h1>
+          <p className="po-card-text">We sent a confirmation link to <strong>{sentTo}</strong>. Open it to activate your account, then sign in.</p>
+          <p className="po-card-text" style={{ fontSize: 13 }}>Can't find it? Check your spam or promotions folder, and mark it "Not spam" so future emails reach your inbox.</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button type="button" className="po-btn po-btn-secondary" onClick={resend} disabled={resending}>{resending ? 'Sending…' : 'Send the link again'}</button>
+            <Link to="/login" className="po-btn po-btn-primary">Go to sign in</Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-secondary)' }}>
@@ -468,12 +508,15 @@ export default function Register() {
 
                       <div style={{ marginBottom: 20 }}>
                         <label htmlFor="region" className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <MapPin size={14} /> Region / Country <span style={{ color: 'var(--text-secondary)', fontSize: '0.85em' }}>(optional)</span>
+                          <MapPin size={14} /> State <span style={{ color: 'red' }}>*</span>
                         </label>
                         <div style={{ position: 'relative' }}>
-                          <input id="region" name="region" type="text" className="modern-input" placeholder="e.g. Lagos"
+                          <select id="region" name="region" className="modern-input" required
                             value={formData.region} onChange={handleInputChange}
-                            style={{ paddingLeft: 44 }} />
+                            style={{ paddingLeft: 44 }}>
+                            <option value="">Choose your state</option>
+                            {NIGERIAN_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+                          </select>
                           <MapPin size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)', pointerEvents: 'none' }} />
                         </div>
                       </div>

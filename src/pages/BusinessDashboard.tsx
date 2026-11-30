@@ -78,7 +78,7 @@ export default function BusinessDashboard() {
           </Link>
           <Link to="/device-check" className="po-big-action">
             <span className="po-big-icon is-red"><Search size={26} aria-hidden="true" /></span>
-            <strong>Check an item</strong><span>Before you buy stock</span>
+            <strong>Prove Ownership</strong><span>Before you buy stock</span>
           </Link>
         </div>
 

@@ -77,7 +77,7 @@ function MyChecks({ onOpen }: { onOpen: (id: string) => void }) {
   if (err) return <div className="po-card"><p className="po-error">{err}</p></div>
   if (!checks) return <div className="po-center py-5"><Loader2 size={28} className="po-spin" aria-label="Loading" /></div>
   if (!checks.length) return (
-    <div className="po-empty-simple"><Search size={32} aria-hidden="true" /><p>You haven't checked any items yet.</p><Link to="/device-check" className="po-btn po-btn-primary">Check an item</Link></div>
+    <div className="po-empty-simple"><Search size={32} aria-hidden="true" /><p>You haven't checked any items yet.</p><Link to="/device-check" className="po-btn po-btn-primary">Prove Ownership</Link></div>
   )
   return (
     <ul className="po-simple-list" data-testid="my-checks">
