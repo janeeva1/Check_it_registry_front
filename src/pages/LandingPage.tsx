@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Smartphone,
   RefreshCw,
@@ -26,7 +26,12 @@ import {
   ShieldCheck,
   Mail,
   Building2,
-  UserSquare2
+  Tablet,
+  Car,
+  Bike,
+  Watch,
+  Headphones,
+  Gem
 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { apiClient } from '../lib/apiClient';
@@ -38,17 +43,19 @@ import { useAuth } from '../contexts/AuthContext';
 import { useModules } from '../contexts/ModulesContext';
 import './landing-page.css';
 
-const FALLBACK_AVATAR = '/images/avatar-placeholder.svg';
+// The kinds of item people can register (matches the categories in the app)
+const PROTECTED_ITEMS = [
+  { icon: Smartphone, title: 'Phones', examples: 'iPhone, Samsung, Tecno, Infinix and every other smartphone', id: 'IMEI' },
+  { icon: Tablet, title: 'Tablets & iPads', examples: 'iPad, Galaxy Tab and other tablets ("pads")', id: 'IMEI or serial number' },
+  { icon: Laptop, title: 'Laptops & computers', examples: 'Laptops, desktops, MacBooks', id: 'Serial number' },
+  { icon: Car, title: 'Vehicles', examples: 'Cars, buses, trucks', id: 'VIN (chassis number) and plate' },
+  { icon: Bike, title: 'Motorcycles & tricycles', examples: 'Okada, Keke and other bikes', id: 'VIN / chassis number' },
+  { icon: Watch, title: 'Smart watches', examples: 'Apple Watch, Galaxy Watch and others', id: 'Serial number' },
+  { icon: Headphones, title: 'Electronics', examples: 'Cameras, TVs, consoles, speakers, headphones', id: 'Serial number' },
+  { icon: Gem, title: 'Jewellery & valuables', examples: 'Certified jewellery and other valuables', id: 'Certificate or serial number' },
+] as const;
 
-const TEAM_PHOTOS: Record<string, string> = {
-  'IKECHUKWU IZEGBU': '/images/team-ikechukwu-izegbu.jpg',
-  'CLINTON BONIFACE': '/images/team-clinton-boniface.jpg',
-  'Christopher Lawrence': '/images/team-christopher-lawrence.webp',
-  'Egbe Ntami': '/images/team-egbe-ntami.jpg',
-  'Sarah Okonjo': '/images/team-ceo.png',
-  'David Adeleke': '/images/team-cto.png',
-  'Grace Ibrahim': '/images/team-community.png'
-};
+const FALLBACK_AVATAR = '/images/avatar-placeholder.svg';
 
 const normalizeImageUrl = (value?: string) => {
   if (!value) return '';
@@ -57,12 +64,6 @@ const normalizeImageUrl = (value?: string) => {
   }
   return value;
 };
-
-const getTeamPhoto = (member: any) => (
-  TEAM_PHOTOS[member?.name] ||
-  normalizeImageUrl(member?.image_url || member?.image) ||
-  FALLBACK_AVATAR
-);
 
 const getTestimonialPhoto = (testimonial: any) => (
   normalizeImageUrl(testimonial?.image_url || testimonial?.image) ||
@@ -101,9 +102,7 @@ export default function LandingPage() {
     recovered_devices: 0
   });
 
-  const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [testimonials, setTestimonials] = useState<any[]>([]);
-  const [selectedMember, setSelectedMember] = useState<any | null>(null);
 
 
   const navigate = useNavigate();
@@ -133,7 +132,6 @@ export default function LandingPage() {
 
     const cached = getCached();
     if (cached) {
-      setTeamMembers(cached.team || []);
       setTestimonials(cached.testimonials || []);
     }
 
@@ -145,7 +143,6 @@ export default function LandingPage() {
         if (res.ok) {
           const data = await res.json();
           if (data) {
-            setTeamMembers(data.team || []);
             setTestimonials(data.testimonials || []);
             setCached(data);
           }
@@ -208,7 +205,6 @@ export default function LandingPage() {
     }
   ];
 
-  const displayTeam = teamMembers;
   const displayTestimonials = buildTestimonials(testimonials);
 
   return (
@@ -617,8 +613,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ===================== TEAM SECTION ===================== */}
-      <section className="landing-section">
+      {/* ===================== WHAT WE PROTECT ===================== */}
+      <section id="devices" className="landing-section" style={{ scrollMarginTop: '80px' }}>
         <FloatingIcons variant="about" />
         <div className="container">
           <motion.div
@@ -627,54 +623,34 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-5"
           >
-            <div className="landing-kicker">Our team</div>
-            <h2 className="landing-section__title">Real people behind the record.</h2>
+            <div className="landing-kicker">What we protect</div>
+            <h2 className="landing-section__title">Register the things you can't afford to lose.</h2>
             <p className="landing-section__lede">
-              A small team of builders and problem solvers creating a more accountable way to own and recover devices.
+              Each item is recorded with the number that identifies it, so it can be proven yours, checked before a sale and flagged if it goes missing.
             </p>
           </motion.div>
 
-          <div className="row g-4 justify-content-center">
-            {displayTeam.map((member, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-                className="col-lg-4 col-md-6"
-              >
-                <div
-                  className="landing-info-card p-0 overflow-hidden"
-                  onClick={() => setSelectedMember(member)}
-                  style={{ cursor: 'pointer' }}
+          <div className="row g-3" data-testid="protected-items">
+            {PROTECTED_ITEMS.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.05 }}
+                  className="col-6 col-md-4 col-lg-3"
                 >
-                  <div className="position-relative overflow-hidden" style={{ height: '300px' }}>
-                    <img
-                      src={getTeamPhoto(member)}
-                      alt={member.name}
-                      className="w-100 h-100 object-fit-cover"
-                      style={{ transition: 'transform 0.5s ease' }}
-                      loading="lazy"
-                      onError={(e) => { e.currentTarget.src = FALLBACK_AVATAR; }}
-                      onMouseOver={(e) => (e.currentTarget.style.transform = 'scale(1.04)')}
-                      onMouseOut={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                    />
-                    <div className="position-absolute bottom-0 start-0 w-100 p-3" style={{
-                      background: 'linear-gradient(transparent, rgba(0,0,0,0.72))'
-                    }}>
-                      <div className="text-white fw-bold">{member.name}</div>
-                      <div className="text-white-50" style={{ fontSize: 'var(--text-sm)' }}>{member.role}</div>
-                    </div>
+                  <div className="landing-info-card h-100">
+                    <span className="landing-info-card__icon"><Icon size={20} /></span>
+                    <h6>{item.title}</h6>
+                    <p className="mb-1">{item.examples}</p>
+                    <p className="mb-0" style={{ fontSize: '0.78rem', color: 'var(--lp-faint)' }}>Recorded by {item.id}</p>
                   </div>
-                  <div className="p-4">
-                    <p className="mb-0" style={{ color: 'var(--lp-muted)', lineHeight: '1.65', fontSize: '0.86rem' }}>
-                      {member.content || member.desc}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -793,7 +769,6 @@ export default function LandingPage() {
           <div className="row g-4">
             {[
               { icon: Building2, label: 'Company Name', value: companyInfo.name, sub: `Operator of ${companyInfo.product}` },
-              { icon: UserSquare2, label: 'Company Owner', value: companyInfo.owner, sub: companyInfo.ownerTitle },
               { icon: MapPin, label: 'Operational Address', value: companyInfo.address, sub: 'Registered office' },
               { icon: Mail, label: 'Email', value: companyInfo.emails[0], sub: companyInfo.emails[1], href: `mailto:${companyInfo.emails[0]}`, hrefSub: `mailto:${companyInfo.emails[1]}` },
               { icon: Phone, label: 'Phone Number', value: companyInfo.phones[0], sub: companyInfo.phones[1], href: `tel:${companyInfo.phones[0]}`, hrefSub: `tel:${companyInfo.phones[1]}` },
@@ -868,10 +843,6 @@ export default function LandingPage() {
                   <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{companyInfo.name}</span>
                 </div>
                 <div className="d-flex align-items-start gap-2">
-                  <UserSquare2 size={15} className="flex-shrink-0 mt-1" style={{ color: 'var(--primary-600)' }} />
-                  <span>{companyInfo.owner} &mdash; {companyInfo.ownerTitle}</span>
-                </div>
-                <div className="d-flex align-items-start gap-2">
                   <MapPin size={15} className="flex-shrink-0 mt-1" style={{ color: 'var(--primary-600)' }} />
                   <span>{companyInfo.address}</span>
                 </div>
@@ -896,7 +867,7 @@ export default function LandingPage() {
             <div className="col-6 col-lg-2 offset-lg-1">
               <h6 className="fw-bold mb-3 text-uppercase" style={{ color: 'var(--text-primary)', fontSize: 'var(--text-xs)', letterSpacing: 'var(--tracking-wider)' }}>Platform</h6>
               <ul className="list-unstyled d-flex flex-column gap-2">
-                {user && <li><Link to="/device-check" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Check an item</Link></li>}
+                {user && <li><Link to="/device-check" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Prove Ownership</Link></li>}
                 {marketOn && <li><Link to="/marketplace/browse" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Marketplace</Link></li>}
                 <li><Link to="/found-device" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Report Found</Link></li>
               </ul>
@@ -956,62 +927,14 @@ export default function LandingPage() {
               &copy; {new Date().getFullYear()} {companyInfo.name} &mdash; {companyInfo.product}. All rights reserved.
             </span>
             <div className="d-flex gap-3">
-              <a href="#terms" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Terms</a>
+              <Link to="/terms" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Terms</Link>
               <Link to="/privacy" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Privacy</Link>
-              <a href="#cookies" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Cookies</a>
+              <Link to="/cookies" className="text-decoration-none" style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Cookies</Link>
             </div>
           </div>
         </div>
       </footer>
 
-      {/* ===================== TEAM MEMBER MODAL ===================== */}
-      <AnimatePresence>
-        {selectedMember && (
-          <div className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1050, padding: '20px', backdropFilter: 'blur(4px)' }}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              style={{ maxWidth: '800px', width: '100%' }}
-            >
-              <div className="overflow-hidden border-0 rounded-4 shadow-lg" style={{ background: 'var(--bg-primary)' }}>
-                <div className="row g-0">
-                  <div className="col-md-5 position-relative" style={{ minHeight: '300px' }}>
-                    <img
-                      src={getTeamPhoto(selectedMember)}
-                      alt={selectedMember.name}
-                      className="w-100 h-100 object-fit-cover position-absolute"
-                      onError={(e) => { e.currentTarget.src = FALLBACK_AVATAR; }}
-                    />
-                  </div>
-                  <div className="col-md-7">
-                    <div className="p-4 d-flex justify-content-between align-items-start">
-                      <div>
-                        <h5 className="fw-bold mb-1" style={{ color: 'var(--text-primary)' }}>{selectedMember.name}</h5>
-                        <div className="fw-semibold" style={{ color: 'var(--primary-600)', fontSize: 'var(--text-sm)' }}>{selectedMember.role}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedMember(null)}
-                        className="btn p-2 border-0 rounded-2 d-flex align-items-center justify-content-center"
-                        style={{ color: 'var(--text-tertiary)', background: 'var(--bg-tertiary)', width: 36, height: 36 }}
-                      >
-                        <X size={18} />
-                      </button>
-                    </div>
-                    <div className="px-4 pb-4">
-                      <p className="mb-4" style={{ color: 'var(--text-secondary)', lineHeight: 'var(--leading-relaxed)' }}>
-                        {selectedMember.content || selectedMember.desc}
-                      </p>
-                      <button className="btn btn-outline-primary rounded-pill px-4 fw-semibold" onClick={() => setSelectedMember(null)}>Close Profile</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
     </div>
   </>

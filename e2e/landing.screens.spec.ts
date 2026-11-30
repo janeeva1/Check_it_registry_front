@@ -12,10 +12,17 @@ for (const width of [390, 820, 1366]) {
     await expect(page.locator('.floating-icons').first()).toBeAttached({ timeout: 10_000 })
     for (let y = 0; y < 12000; y += 500) { await page.mouse.wheel(0, 500); await page.waitForTimeout(120) }
     await page.waitForTimeout(800)
-    for (const id of ['features-section', 'about', 'contact']) await expect(page.locator(`#${id}`)).toBeAttached()
+    for (const id of ['features-section', 'about', 'devices', 'contact']) await expect(page.locator(`#${id}`)).toBeAttached()
+    // What can be protected; company details; no team section or owner's name
+    await expect(page.getByTestId('protected-items')).toContainText(/phones/i)
+    await expect(page.getByTestId('protected-items')).toContainText(/vehicles/i)
+    await expect(page.locator('body')).toContainText('AI-CON Digitals Nigeria Limited')
+    await expect(page.locator('body')).toContainText('www.proveownership.com')
+    await expect(page.locator('body')).toContainText(/BWARI, ABUJA/i)
+    await expect(page.locator('body')).not.toContainText(/Ikechukwu|Izegbu|Our Team/i)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     // the images load
-    for (const img of ['hero-bg.png', 'features-bg.png', 'avatar-placeholder.svg', 'team-ikechukwu-izegbu.jpg']) {
+    for (const img of ['hero-bg.png', 'features-bg.png', 'avatar-placeholder.svg']) {
       const r = await page.request.get(`/images/${img}`)
       expect(r.status(), `/images/${img}`).toBe(200)
       expect(r.headers()['content-type']).toContain('image')

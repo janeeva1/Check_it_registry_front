@@ -44,7 +44,7 @@ export default function Dashboard() {
         <div className="po-big-actions">
           <Link to="/device-check" className="po-big-action">
             <span className="po-big-icon is-green"><Search size={26} aria-hidden="true" /></span>
-            <strong>Check an item</strong>
+            <strong>Prove Ownership</strong>
             <span>Before you buy</span>
           </Link>
           <Link to="/register-device" className="po-big-action">

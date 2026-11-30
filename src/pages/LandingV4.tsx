@@ -365,8 +365,6 @@ export default function LandingV4() {
             <div>
               <strong>Company</strong>
               <p style={{ margin: 0, color: '#334155', fontWeight: 600 }}>{companyInfo.name}</p>
-              <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: 14 }}>Owner: {companyInfo.owner}</p>
-              <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: 14 }}>{companyInfo.ownerTitle}</p>
               <a href="#enterprise">Enterprise</a>
               <Link to="/terms">Terms</Link>
               <Link to="/privacy">Privacy</Link>

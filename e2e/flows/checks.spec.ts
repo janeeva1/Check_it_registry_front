@@ -135,3 +135,14 @@ test('the check page says what checks cost', async ({ page }) => {
   await expect(page.getByTestId('check-allowance')).toContainText(/free checks left/i)
   void API
 })
+
+test('the top menu calls item checks "Prove Ownership" and opens the check page', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'the phone menu is folded away')
+  await page.goto('/dashboard')
+  const link = page.getByRole('link', { name: 'Prove Ownership', exact: true }).first()
+  await expect(link).toBeVisible()
+  await expect(page.getByRole('link', { name: /check an item/i })).toHaveCount(0)
+  await link.click()
+  await expect(page).toHaveURL(/\/device-check/)
+  await expect(page.locator('#check-id')).toBeVisible()
+})

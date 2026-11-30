@@ -345,7 +345,6 @@ export default function LandingV1() {
             <p className="mt-4 text-sm text-muted-foreground max-w-xs">Empowering ownership, preventing theft, and enabling recovery through technology.</p>
             <div className="mt-4 space-y-1.5 text-sm text-muted-foreground max-w-xs">
               <p className="font-semibold text-foreground">{companyInfo.name}</p>
-              <p>Owner: {companyInfo.owner} — {companyInfo.ownerTitle}</p>
               <p>Address: {companyInfo.address}</p>
               <p>
                 Email:{" "}
