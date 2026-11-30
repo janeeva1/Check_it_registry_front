@@ -45,12 +45,6 @@ const numbers = [
 
 const team = [
   {
-    name: companyInfo.owner,
-    role: companyInfo.ownerTitle,
-    bio: `Founder and Chief Executive Officer of ${companyInfo.name}, the company behind Prove Ownership.`,
-    initials: "II",
-  },
-  {
     name: "Ibrahim Danjuma",
     role: "Chief Technology Officer",
     bio: "Led infrastructure at two African fintechs. Contributor to open cryptographic standards used across ECOWAS.",
@@ -466,7 +460,6 @@ export default function LandingV2() {
               </p>
               <div className="mt-5 space-y-1.5 text-sm text-muted-foreground">
                 <p className="font-medium text-foreground">{companyInfo.name}</p>
-                <p>Owner: {companyInfo.owner} — {companyInfo.ownerTitle}</p>
                 <p>Address: {companyInfo.address}</p>
                 <p>
                   Email:{" "}

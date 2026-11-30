@@ -91,7 +91,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, user }) => {
       title: "Check before you buy",
       icon: Search,
       items: [
-        { path: "/device-check", label: "Check an item", icon: Search },
+        { path: "/device-check", label: "Prove Ownership", icon: Search },
         { path: "/check-certificate", label: "Verify a certificate", icon: ShieldCheck },
         { path: "/device-check-report", label: "Check history", icon: History },
       ],

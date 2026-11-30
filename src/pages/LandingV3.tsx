@@ -289,7 +289,6 @@ export default function LandingV3() {
             </div>
             <div>
               <strong>Contact</strong>
-              <p>Owner: {companyInfo.owner}, {companyInfo.ownerTitle}</p>
               <p style={{ marginTop: 8 }}>{companyInfo.address}</p>
               <p style={{ marginTop: 8 }}>
                 {companyInfo.emails.map((email) => (

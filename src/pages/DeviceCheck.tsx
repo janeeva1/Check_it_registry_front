@@ -288,7 +288,7 @@ export default function DeviceCheck() {
   return (
     <Layout>
       <div className="po-page po-single">
-        <h1 className="po-hello">Check an item</h1>
+        <h1 className="po-hello">Prove Ownership</h1>
         <p className="po-muted" style={{ marginTop: -12, marginBottom: 20 }}>See if it's stolen, lost, or claimed before you pay.</p>
 
         <form onSubmit={handleCheck} className="po-card">
